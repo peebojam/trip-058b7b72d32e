@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Trip"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f3a5f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Bhutan Maldives trip</title>
+<meta name="claude:search" content="A phone-friendly companion for a March 2027 trip from Calgary through Delhi to Bhutan and the Maldives. Tabs for a day-by-day itinerary that opens on today's date, flights with times and seats, hotel stays with check-in details, and a checklist of items still to confirm. Works like a travel wallet or trip itinerary app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<style>
+/* Layout: sticky header with trip status, one scrolling panel per tab, bottom tab bar sized for thumbs. */
+:root {
+  --bg: #F2F5F3;
+  --surface: #FFFFFF;
+  --ink: #13201E;
+  --muted: #55665F;
+  --line: #D3DDD9;
+  --soft: #E6EDEA;
+  --travel: #4C5A68;
+  --bhutan: #A2412C;
+  --delhi: #7A5A10;
+  --maldives: #0C7584;
+  --today: #C47A0A;
+  --today-ink: #6B3F00;
+  --warn-bg: #FBF0DC;
+  --font-head: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1514;
+    --surface: #162120;
+    --ink: #E8F0EE;
+    --muted: #9BAEA9;
+    --line: #2A3B39;
+    --soft: #1D2C2A;
+    --travel: #93A4B5;
+    --bhutan: #E58770;
+    --delhi: #D9B24E;
+    --maldives: #4FC0D0;
+    --today: #F0A93B;
+    --today-ink: #F6C77A;
+    --warn-bg: #2E2614;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1514;
+  --surface: #162120;
+  --ink: #E8F0EE;
+  --muted: #9BAEA9;
+  --line: #2A3B39;
+  --soft: #1D2C2A;
+  --travel: #93A4B5;
+  --bhutan: #E58770;
+  --delhi: #D9B24E;
+  --maldives: #4FC0D0;
+  --today: #F0A93B;
+  --today-ink: #F6C77A;
+  --warn-bg: #2E2614;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 88px;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+header.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 14px 10px;
+}
+.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-head); font-size: 24px; line-height: 1.15; margin: 2px 0 0; text-wrap: balance; }
+.status { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.status b { color: var(--ink); font-weight: 600; }
+h2 { font-family: var(--font-head); font-size: 20px; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--font-head); font-size: 16px; margin: 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.panel[hidden] { display: none; }
+
+/* day picker */
+.days {
+  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
+  padding: 18px 2px 6px; margin: 0 -2px; scrollbar-width: thin;
+}
+.day {
+  flex: 0 0 auto; min-width: 58px; scroll-snap-align: center; text-align: center;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 6px 7px; font: inherit; cursor: pointer; position: relative;
+}
+.day .wd { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.day .dn { display: block; font-family: var(--font-head); font-size: 20px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.day .lc { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.day::after { content: ""; display: block; height: 3px; border-radius: 2px; margin-top: 5px; background: var(--c); }
+.day[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+:root[data-theme="dark"] .day[aria-pressed="true"] { color: #08100F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day[aria-pressed="true"] { color: #08100F; } }
+.day[aria-pressed="true"] .wd, .day[aria-pressed="true"] .lc { color: inherit; opacity: .85; }
+.day[aria-pressed="true"]::after { background: currentColor; opacity: .5; }
+.day.is-today { border-color: var(--today); box-shadow: 0 0 0 2px var(--today); }
+.day .tag {
+  position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  background: var(--today); color: #1B1100; font-size: 9px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; padding: 1px 6px; border-radius: 8px;
+}
+.day:focus-visible, .tab:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--today); outline-offset: 2px; }
+
+.jump {
+  margin-top: 8px; background: none; border: 1px solid var(--today); color: var(--today-ink);
+  border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.jump[hidden] { display: none; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 14px; }
+.daytop { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 4px; }
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 1px 9px;
+}
+.pill.now { background: var(--today); border-color: var(--today); color: #1B1100; }
+.date { color: var(--muted); font-size: 13px; }
+.sub { color: var(--muted); margin: 2px 0 0; }
+ul.plain { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 0; }
+ul.plain li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+ul.plain li:first-child { border-top: 0; padding-top: 0; }
+ul.plain .t { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+ul.plain .t.big { color: var(--ink); font-weight: 500; }
+.note {
+  margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
+  border-left: 3px solid var(--today); font-size: 14px;
+}
+.stay-line { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.stay-line b { color: var(--ink); font-weight: 600; }
+
+/* flights */
+.leg { display: block; }
+.leg .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.route { font-family: var(--font-head); font-size: 20px; font-weight: 600; letter-spacing: .01em; }
+.route span.arrow { color: var(--muted); font-weight: 400; padding: 0 4px; }
+.times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 10px; }
+.times .b { font-family: var(--font-mono); font-size: 18px; font-variant-numeric: tabular-nums; }
+.times .p { font-size: 12px; color: var(--muted); }
+.times .r { text-align: right; }
+.times .mid { color: var(--muted); font-size: 12px; text-align: center; font-family: var(--font-mono); }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+.leg.next { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
+.layover { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; font-family: var(--font-mono); }
+.open { border-style: dashed; }
+
+/* stays */
+.stay.now { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
+.stay .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.stay h3 { margin-top: 4px; font-size: 18px; }
+dl.facts { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 10px; margin: 12px 0 0; font-size: 14px; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+.badge { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; }
+.badge.ok { color: var(--maldives); }
+.badge.pending { color: var(--today-ink); }
+.copy {
+  margin-left: 8px; background: none; border: 1px solid var(--line); color: var(--ink);
+  border-radius: 6px; padding: 1px 8px; font: inherit; font-size: 12px; cursor: pointer;
+}
+
+/* to confirm */
+.todo { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.todo:first-child { border-top: 0; }
+.todo input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--maldives); }
+.todo label { cursor: pointer; }
+.todo .why { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.todo input:checked + label { color: var(--muted); text-decoration: line-through; }
+
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+}
+nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tab {
+  background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500;
+  padding: 8px 4px; border-radius: 8px; cursor: pointer; min-height: 44px;
+}
+.tab[aria-selected="true"] { color: var(--ink); background: var(--soft); font-weight: 600; }
+.tab .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--today-ink); margin-left: 3px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Calgary · Delhi · Bhutan · Maldives</div>
+    <h1>Bhutan and Maldives, March 2027</h1>
+    <div class="status" id="status"></div>
+  </header>
+
+  <section class="panel" id="p-plan" aria-label="Itinerary">
+    <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+    <button class="jump" id="jump" hidden>Back to today</button>
+    <div id="day-detail"></div>
+  </section>
+
+  <section class="panel" id="p-flights" aria-label="Flights" hidden></section>
+  <section class="panel" id="p-stays" aria-label="Hotels" hidden></section>
+  <section class="panel" id="p-todo" aria-label="To confirm" hidden></section>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button class="tab" role="tab" data-tab="plan" aria-selected="true">Itinerary</button>
+  <button class="tab" role="tab" data-tab="flights" aria-selected="false">Flights</button>
+  <button class="tab" role="tab" data-tab="stays" aria-selected="false">Hotels</button>
+  <button class="tab" role="tab" data-tab="todo" aria-selected="false">To confirm<span class="cnt" id="todo-cnt"></span></button>
+</div></nav>
+
+<script>
+(function () {
+  var PHASE = {
+    travel:   { label: 'Travel',   color: 'var(--travel)' },
+    bhutan:   { label: 'Bhutan',   color: 'var(--bhutan)' },
+    delhi:    { label: 'Delhi',    color: 'var(--delhi)' },
+    maldives: { label: 'Maldives', color: 'var(--maldives)' }
+  };
+
+  var DAYS = [
+    { d: '2027-03-14', ph: 'travel', short: 'YYC', title: 'Calgary to Vancouver, then on to India', sub: 'Business class all the way to Delhi.',
+      items: [
+        ['9:55 AM', 'Depart Calgary (YYC). Air India 6311, operated by Air Canada. Seats 02A, 02C. Booking on your private list. Air India emailed a schedule change on Dec 11, so confirm this time in the Air India app.'],
+        ['10:40 AM', 'Arrive Vancouver (YVR), Terminal M. 1h 30m layover.'],
+        ['12:10 PM', 'Depart Vancouver. Air India 186 to Kolkata, 15h 50m. Seats 09A, 09C.']
+      ], note: 'You cross the date line overnight and land on the 15th.' },
+    { d: '2027-03-15', ph: 'travel', short: 'DEL', title: 'Kolkata to Delhi, then a short night', sub: 'Land in Delhi at 8:05 PM. The Paro flight leaves at 4:45 AM.',
+      items: [
+        ['4:30 PM', 'Arrive Kolkata (CCU).'],
+        ['5:45 PM', 'Depart Kolkata, Air India 186 continuing to Delhi.'],
+        ['8:05 PM', 'Arrive Delhi (DEL).']
+      ], note: 'You are staying at the airport tonight. Check-in for Drukair closes 1 hour before departure and they advise arriving 2 hours early, so plan to be at the airport around 2:45 AM.' },
+    { d: '2027-03-16', ph: 'bhutan', short: 'Thimphu', title: 'Fly into Paro, drive to Thimphu', sub: 'Your first glimpse of Bhutan.',
+      items: [
+        ['4:45 AM', 'Depart Delhi (DEL). Drukair, booked as 6193. Economy.'],
+        ['7:15 AM', 'Arrive Paro (PBH).'],
+        ['Midday', 'Lunch, coffee or tea in Paro town, depending on how the arrival goes.'],
+        ['Afternoon', 'Drive to Thimphu, about 1 hour.'],
+        ['Later', 'Centenary Farmers Market.']
+      ], stay: 'thimphu' },
+    { d: '2027-03-17', ph: 'bhutan', short: 'Thimphu', title: 'Thimphu valley', sub: 'The capital of Bhutan.',
+      items: [
+        ['Stop', 'Buddha Point (Kuensel Phodrang): 51.5 m Shakyamuni Buddha statue and a view over the valley.'],
+        ['Stop', 'Takin Preserve, home of the national animal.'],
+        ['Stop', 'Choki Traditional Art School, 30 minutes through Kabesa village. Watch students work and try the crafts.'],
+        ['Stop', 'Craft bazaar, a single line of shops with local makers. No need to buy.'],
+        ['Stop', 'Tashi Chho Dzong viewpoint.']
+      ], stay: 'thimphu' },
+    { d: '2027-03-18', ph: 'bhutan', short: 'Gangtey', title: 'Thimphu to Gangtey and Phobjikha', sub: 'About 4 hours of driving through the Himalayan ranges.',
+      items: [
+        ['Stop', 'Dochula Pass, 3,150 m. On a clear day you see the snowcapped Himalayas.'],
+        ['Stop', '108 chortens and meditation caves.'],
+        ['Stop', 'Lobesa Market.'],
+        ['Stop', 'Chime Lhakhang, the fertility temple. 20 minute walk through Sopsokha village.'],
+        ['Evening', 'Visit a traditional farmhouse or homestay.']
+      ], stay: 'gangtey' },
+    { d: '2027-03-19', ph: 'bhutan', short: 'Punakha', title: 'Gangtey to Punakha', sub: 'Glacial valley in the morning, 2 hour drive in the evening.',
+      items: [
+        ['Morning', 'Gangtey Nature Trail, a 1.5 hour easy hike ending at Khewa Lhakhang.'],
+        ['Stop', 'Crane Observation Center and Gangtey Goemba.'],
+        ['Evening', 'Drive to Punakha, about 2 hours. Rest.']
+      ], stay: 'punakha' },
+    { d: '2027-03-20', ph: 'bhutan', short: 'Punakha', title: 'Punakha valley', sub: 'The old capital of Bhutan.',
+      items: [
+        ['Stop', 'Khamsum Yulley Namgyel Stupa, about 30 minutes uphill on foot, with views of terraced paddies and the river.'],
+        ['Stop', 'Punakha Dzong, the Fortress of Great Bliss.'],
+        ['Stop', 'Iron suspension bridge, the longest in Bhutan at 160 m.'],
+        ['Stop', 'Sangchhen Dorji Lhuendrup Nunnery. Many of the nuns speak English.']
+      ], stay: 'punakha' },
+    { d: '2027-03-21', ph: 'bhutan', short: 'Paro', title: 'Punakha to Paro', sub: 'About 3 hours of driving, with a hike on the way.',
+      items: [
+        ['Stop', 'Royal Botanical Park (Lamperi) hike, about 1 hour.'],
+        ['Stop', 'View point cafe with Semtokha Dzong below.'],
+        ['Stop', 'Kyichu Lhakhang, one of the oldest temples in Bhutan.']
+      ], stay: 'paro' },
+    { d: '2027-03-22', ph: 'bhutan', short: 'Festival', title: 'Paro Festival', sub: 'The highlight of the tour. Plan on the whole day.',
+      items: [
+        ['All day', 'Paro Rinpung Dzong. Watch the festival in the courtyard.'],
+        ['Later', 'Stroll through town while it is in a festive mood, then rest.']
+      ], note: 'Dress in warm layers. Early mornings in Paro are close to freezing in March.', stay: 'paro' },
+    { d: '2027-03-23', ph: 'bhutan', short: 'Tiger\u2019s Nest', title: 'Tiger\u2019s Nest (Taktsang)', sub: 'The most important cultural icon of Bhutan.',
+      items: [
+        ['Hike', 'Taktsang Monastery. About 3 hours up and 2 hours down.'],
+        ['After', 'Traditional hot stone bath.'],
+        ['After', 'Try a game of archery.']
+      ], stay: 'paro' },
+    { d: '2027-03-24', ph: 'delhi', short: 'Delhi', title: 'Paro to Delhi', sub: 'Last Bhutan morning, then a night near the airport.',
+      items: [
+        ['Morning', 'Breakfast, then a 20 minute drive to Paro airport.'],
+        ['Airport', 'Bhutan Postal Museum in the departure lounge. Make personalised stamps for postcards.'],
+        ['11:55 AM', 'Depart Paro (PBH). Drukair, booked as 6192. Economy.'],
+        ['1:45 PM', 'Arrive Delhi (DEL).'],
+        ['3:00 PM', 'Check in at Aloft New Delhi Aerocity.']
+      ], note: 'Tomorrow\u2019s flight to Malé leaves at 8:00 AM from Terminal 3. Hotel check-out is noon, so you will be gone well before then.', stay: 'aloft' },
+    { d: '2027-03-25', ph: 'maldives', short: 'Komandoo', title: 'Delhi to Komandoo', sub: 'Arrive in the late morning and go straight to the island by seaplane.',
+      items: [
+        ['8:00 AM', 'Depart Delhi (DEL), Terminal 3. Air India 2239. Premium Economy. Seats 06A, 06B.'],
+        ['11:50 AM', 'Arrive Malé (MLE), Terminal 1.'],
+        ['After landing', 'A Komandoo rep meets you outside the Terminal 1 arrivals hall. Seaplane check-in is at the TMA counter, Gate 4. The flight is about 40 minutes. Included in your booking.']
+      ], note: 'Seaplanes fly in daylight only, about 6:00 AM to 6:00 PM, and the check-in counter closes at 4:00 PM. Luggage limit on the seaplane is 20 kg checked and 5 kg carry-on each.', stay: 'komandoo' },
+    { d: '2027-03-26', ph: 'maldives', short: 'Komandoo', title: 'Island day 1', sub: 'Nothing scheduled.', items: openDay(), stay: 'komandoo' },
+    { d: '2027-03-27', ph: 'maldives', short: 'Komandoo', title: 'Discover Scuba Diving (optional)', sub: 'A suggested day for a first dive. Not booked yet.', items: [['Morning', 'PADI Discover Scuba Diving with Komandoo Prodivers, no certification needed. One dive, or a 3 dive package if you like it. Max 6 divers per guide.'], ['Before you go', 'Fill in the PADI medical questionnaire. Book at the dive centre or ask the resort first.']], note: 'Do not dive within 24 hours of the seaplane or your flight. Your last dive should be by Mar 29 or the morning of Mar 30.', stay: 'komandoo' },
+    { d: '2027-03-28', ph: 'maldives', short: 'Komandoo', title: 'Move to the Beach Villa', sub: 'Your room changes today.', items: [['Noon', 'Check out of the Ocean Jacuzzi Water Villa. Standard check-out is 12:00 PM.'], ['2:00 PM', 'Check in to the Beach Villa. Standard check-in is 2:00 PM. Ask the front desk to hold your bags in between.']], stay: 'komandoo' },
+    { d: '2027-03-29', ph: 'maldives', short: 'Komandoo', title: 'Island day 4', sub: 'Nothing scheduled.', items: openDay(), stay: 'komandoo' },
+    { d: '2027-03-30', ph: 'maldives', short: 'Komandoo', title: 'Island day 5', sub: 'Last full day. Check the seaplane time for tomorrow.', items: openDay(), stay: 'komandoo' },
+    { d: '2027-03-31', ph: 'delhi', short: 'Delhi', title: 'Komandoo to Delhi', sub: 'Land in Delhi in the evening. Your flight to London leaves at 1:35 AM.',
+      items: [
+        ['Morning', 'Seaplane back to Malé. Not on your confirmation, so ask the resort for the time.'],
+        ['12:45 PM', 'Depart Malé (MLE), Terminal 1. Air India 2240. Premium Economy. Seats 06A, 06B.'],
+        ['5:20 PM', 'Arrive Delhi (DEL), Terminal 3. Air India emailed a schedule change, so the time may be 5:30 PM.'],
+        ['About 10:30 PM', 'Be back at Terminal 3 for check-in. British Airways 142 to London leaves at 1:35 AM on Apr 1.']
+      ], note: 'You are staying at the airport tonight, about 8 hours. The flights from Malé and to London are separate bookings, so expect to clear immigration, collect your bags and check in again.', stay: 'delhi31' },
+    { d: '2027-04-01', ph: 'travel', short: 'YYZ', title: 'Delhi to London to Toronto', sub: 'A long day. You land in Toronto at 4:05 PM.',
+      items: [['1:35 AM', 'Depart Delhi (DEL), Terminal 3. British Airways 142. Business.'], ['6:50 AM', 'Arrive London Heathrow (LHR), Terminal 5. 6h 25m layover.'], ['1:15 PM', 'Depart London. British Airways 93 to Toronto. Business.'], ['4:05 PM', 'Arrive Toronto (YYZ), Terminal 3.']],
+      note: 'Booking on your private list. No Toronto hotel is booked yet.', stay: 'toronto' },
+    { d: '2027-04-02', ph: 'travel', short: 'Toronto', title: 'Toronto', sub: 'A short stay. Nothing scheduled.', items: openDay(), stay: 'toronto' },
+    { d: '2027-04-03', ph: 'travel', short: 'YYC', title: 'Toronto to Calgary', sub: 'The last flight home.',
+      items: [['7:55 PM', 'Depart Toronto (YYZ), Terminal 3. Porter 365. Premium Economy.'], ['10:25 PM', 'Arrive Calgary (YYC).']],
+      note: 'Porter booking on your private list. Hotel check-out is usually noon, so plan where to leave bags.', stay: 'toronto' }
+  ];
+
+  function openDay() {
+    return [
+      ['Reef', 'Snorkel the house reef. Turtles and reef sharks are regular sightings.'],
+      ['Meals', 'Full board. Falhu Restaurant is the buffet, Aqua is a la carte over the lagoon.'],
+      ['Spa', 'Spa treatments cost extra.']
+    ];
+  }
+
+  var STAYS = [
+    { id: 'delhi15', name: 'Delhi, night of Mar 15', place: 'At the airport', ci: '2027-03-15', co: '2027-03-16', status: 'ok', statusText: 'Airport night',
+      facts: [['Plan', 'Wait at the terminal. You land at 8:05 PM and the Paro flight leaves at 4:45 AM.']] },
+    { id: 'delhi31', name: 'Delhi, night of Mar 31', place: 'At the airport', ci: '2027-03-31', co: '2027-04-01', status: 'ok', statusText: 'Airport night',
+      facts: [['Plan', 'Wait at the terminal. You land around 5:20 PM and the flight to London leaves at 1:35 AM.']] },
+    { id: 'thimphu', name: 'Thimphu', place: '2 nights', ci: '2027-03-16', co: '2027-03-18', status: 'pending', statusText: 'Upgrade to confirm',
+      facts: [['Planned', 'Terma Linca Resort and Spa, Junior Suite with river view (4-star upgrade, $299 per night)'],
+              ['Base option', 'Hotel Bhutan Home, Phuntsho Khangsar or similar (3-star)'],
+              ['Booked by', 'Bhutan Swallowtail Travels']] },
+    { id: 'gangtey', name: 'Gangtey', place: '1 night', ci: '2027-03-18', co: '2027-03-19', status: 'ok', statusText: 'In tour package',
+      facts: [['Hotel', 'ABC Lodge or Hotel Dewachen or similar (3-star)'], ['Note', 'No 4-star upgrade is offered here.'], ['Booked by', 'Bhutan Swallowtail Travels']] },
+    { id: 'punakha', name: 'Punakha', place: '2 nights', ci: '2027-03-19', co: '2027-03-21', status: 'pending', statusText: 'Upgrade to confirm',
+      facts: [['Base option', 'Meri Puensum Resort or Aum Leki Farmstay or similar (3-star)'],
+              ['Upgrade idea', 'Lobesa Boutique, Deluxe with balcony ($185 per night). Ask Swallowtail whether this is the right property.'],
+              ['2027 rates', 'Terma Linca and Lobesa were quoted at 2026 rates. Any 2027 increase is paid in cash on arrival in Bhutan.'],
+              ['Booked by', 'Bhutan Swallowtail Travels']] },
+    { id: 'paro', name: 'Paro', place: '3 nights', ci: '2027-03-21', co: '2027-03-24', status: 'ok', statusText: 'Dzi Pema confirmed',
+      facts: [['Confirmed', 'Dzi Pema (per Swallowtail, Dec 2)'],
+              ['Waitlist', 'Naksel Boutique Hotel and Spa, Super Deluxe ($504 per night). Still waitlisted as of Dec 2.'],
+              ['Booked by', 'Bhutan Swallowtail Travels']] },
+    { id: 'aloft', name: 'Aloft New Delhi Aerocity', place: 'Delhi, 1 night', ci: '2027-03-24', co: '2027-03-25', status: 'ok', statusText: 'Booked',
+      facts: [['Expedia itinerary', 'on your private list', true], ['Room', 'King bed, 2 adults, continental breakfast included'], ['Check-in', 'Wed Mar 24, 3:00 PM'], ['Check-out', 'Thu Mar 25, noon'], ['Paid', 'CA $269.37'], ['Free cancellation', 'Until Mar 22, 3:00 PM hotel time'], ['Airport transfer', 'Available for a fee. Contact the hotel 24 hours ahead, +91 11 4565 0000.'], ['Next flight', 'Delhi to Malé, 8:00 AM Thu Mar 25, Terminal 3']] },
+    { id: 'komandoo', name: 'Komandoo Island Resort and Spa', place: 'Lhaviyani Atoll, 6 nights', ci: '2027-03-25', co: '2027-03-31', status: 'ok', statusText: 'Booked',
+      facts: [['Confirmation', 'on your private list', true],
+              ['Manual booking numbers', 'on your private list', true],
+              ['Guest', '2 adults, adults only (18+)'],
+              ['Mar 25 to 28', 'Ocean Jacuzzi Water Villa, All Inclusive Plus, seaplane included'],
+              ['Mar 28 to 31', 'Beach Villa, All Inclusive Plus'],
+              ['Quoted total', 'USD 8,100 including the $800 seaplane, tax and green tax'],
+              ['Payment due', 'In full 45 days before arrival, which is Feb 8, 2027'],
+              ['Cancellation', '50% charge inside 7 days of arrival, 100% inside 3 days'],
+              ['Check-in and out', 'Check-in 2:00 PM, check-out 12:00 PM'],
+              ['Arrive', 'Thu Mar 25, flight 2239 (the resort has it as TBA)'],
+              ['Depart', 'Wed Mar 31, flight 2240. Seaplane time still to confirm.']] },
+    { id: 'toronto', name: 'Toronto', place: '2 nights', ci: '2027-04-01', co: '2027-04-03', status: 'pending', statusText: 'Not booked',
+      facts: [['Arrive', 'Thu Apr 1, 4:05 PM, Terminal 3'], ['Leave', 'Sat Apr 3, flight at 7:55 PM'], ['Note', 'No hotel confirmation found in your email.']] }
+  ];
+
+  var FLIGHTS = [
+    { d: '2027-03-14', from: 'YYC', to: 'YVR', dep: '9:55 AM', arr: '10:40 AM', dur: '1h 45m', fl: 'Air India 6311 (operated by Air Canada)', cls: 'Business', seats: '02A, 02C', note: 'Booking on your private list. Tickets on your private list. Air India emailed a schedule change on Dec 11, so confirm this time in their app. Arrives Terminal M. 1h 30m layover.' },
+    { d: '2027-03-14', from: 'YVR', to: 'CCU', dep: '12:10 PM', arr: '4:30 PM +1', dur: '15h 50m', fl: 'Air India 186', cls: 'Business', seats: '09A, 09C', note: 'Booking on your private list. Departs Terminal M. 1h 15m layover in Kolkata.' },
+    { d: '2027-03-15', from: 'CCU', to: 'DEL', dep: '5:45 PM', arr: '8:05 PM', dur: '2h 20m', fl: 'Air India 186', cls: 'Business', seats: '', note: 'Booking on your private list. Same flight number continues to Delhi.' },
+    { d: '2027-03-16', from: 'DEL', to: 'PBH', dep: '4:45 AM', arr: '7:15 AM', dur: '2h', fl: 'Drukair KB203 (Expedia shows it as 6193)', cls: 'Economy', seats: '', note: 'Drukair booking on your private list. Expedia confirmation on your private list. Tickets on your private list. Be at the airport about 2:45 AM. Check-in closes 1 hour before departure.' },
+    { d: '2027-03-24', from: 'PBH', to: 'DEL', dep: '11:55 AM', arr: '1:45 PM', dur: '2h 20m', fl: 'Drukair KB202 (Expedia shows it as 6192)', cls: 'Economy', seats: '', note: 'Drukair booking on your private list. Aloft Aerocity check-in is from 3:00 PM.' },
+    { d: '2027-03-25', from: 'DEL', to: 'MLE', dep: '8:00 AM', arr: '11:50 AM', dur: '4h 20m', fl: 'Air India 2239', cls: 'Premium Economy', seats: '06A, 06B', note: 'Booking on your private list. Tickets on your private list. Departs Terminal 3, arrives Terminal 1. Seaplane to Komandoo after landing.' },
+    { d: '2027-03-31', from: 'MLE', to: 'DEL', dep: '12:45 PM', arr: '5:20 PM', dur: '4h 5m', fl: 'Air India 2240', cls: 'Premium Economy', seats: '06A, 06B', note: 'Booking on your private list. Air India emailed a schedule change on Sep 9, so confirm the times in their app. Departs Terminal 1, arrives Terminal 3.' },
+    { d: '2027-04-01', from: 'DEL', to: 'LHR', dep: '1:35 AM', arr: '6:50 AM', dur: '9h 45m', fl: 'British Airways 142', cls: 'Business', seats: '', note: 'Booking on your private list. Tickets on your private list. Departs Terminal 3, arrives Terminal 5. 6h 25m layover.' },
+    { d: '2027-04-01', from: 'LHR', to: 'YYZ', dep: '1:15 PM', arr: '4:05 PM', dur: '7h 50m', fl: 'British Airways 93', cls: 'Business', seats: '', note: 'Booking on your private list. Departs Terminal 5, arrives Terminal 3.' },
+    { d: '2027-04-03', from: 'YYZ', to: 'YYC', dep: '7:55 PM', arr: '10:25 PM', dur: '4h 30m', fl: 'Porter 365', cls: 'Premium Economy', seats: '', note: 'Porter booking on your private list (Expedia ID on your private list). Tickets on your private list. Departs Terminal 3.' }
+  ];
+
+  var TODO = [
+    ['airindia', 'Check two Air India schedule changes', 'Air India emailed changes for AI 6311 on Mar 14 (booking on your private list, Dec 11) and AI 2240 on Mar 31 (booking on your private list, Sep 9). The emails list two times for each leg, so open Manage Booking with the reference and confirm which is current.'],
+    ['toronto', 'Book a Toronto hotel for Apr 1 and 2', 'You land at 4:05 PM on Apr 1 and fly to Calgary at 7:55 PM on Apr 3. I found no hotel confirmation in your email.'],
+    ['komandoopay', 'Pay Komandoo by Feb 8, 2027', 'Full payment is due 45 days before arrival. Quoted total is USD 8,100 including the seaplane. Cancellation is 50% inside 7 days and 100% inside 3 days.'],
+    ['seaplane', 'Send Komandoo your flight details and ask for the Mar 31 seaplane time', 'Your confirmation lists the arrival flight as TBA. Give them AI 2239 landing 11:50 AM on Mar 25 and AI 2240 leaving 12:45 PM on Mar 31. Seaplanes fly about 6 AM to 6 PM.'],
+    ['declaration', 'Submit the Maldives traveller declaration', 'Required in the 96 hours before you fly to the Maldives. Komandoo\u2019s confirmation has the link.'],
+    ['swallowtailpay', 'Confirm Swallowtail received your wire', 'You sent it Dec 14 and the remittance on Dec 17. On Dec 19 they were still checking with their bank. They also want dietary preferences.'],
+    ['punakha', 'Confirm the Punakha hotel with Swallowtail', 'The base hotels are Meri Puensum and Aum Leki. Lobesa Boutique was the upgrade pick. It is 2 nights.'],
+    ['quote', 'Get the final 8 night price from Swallowtail', 'Paro is booked at Dzi Pema because Naksel is waitlisted. Ask for the final total and any 2027 rate increase for Terma Linca and Lobesa, payable in cash in Bhutan.'],
+    ['fees', 'Confirm monument entry fees', 'About $59.90 per person. Ask whether it is paid in advance or on site.'],
+    ['alofttransfer', 'Contact Aloft about the airport transfer by Mar 23', 'Transfers cost extra and must be arranged 24 hours before arrival. For your 1:45 PM landing on Mar 24, contact the hotel by about 1:45 PM on Mar 23 using the number on your booking, +91 11 4565 0000.'],
+    ['scuba', 'Ask Komandoo Prodivers about Discover Scuba Diving', 'Ask for 2027 prices and booking. The only price list found was from 2019 to 2020, so treat those prices as out of date. Fill in the PADI medical questionnaire, and finish diving by Mar 29 or the morning of Mar 30.'],
+    ['aloft', 'Ask Aloft about early check-in on Mar 24', 'You land at 1:45 PM and standard check-in is 3:00 PM. Free cancellation ends Mar 22 at 3:00 PM.']
+  ];
+
+  /* ---------- helpers ---------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localISO(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function toDate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function longDate(iso) { var x = toDate(iso); return WD[x.getDay()] + ' ' + MO[x.getMonth()] + ' ' + x.getDate(); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+
+  var TODAY = localISO(new Date());
+  var FIRST = DAYS[0].d, LAST = DAYS[DAYS.length - 1].d;
+  var todayIdx = -1;
+  DAYS.forEach(function (x, i) { if (x.d === TODAY) todayIdx = i; });
+  var sel = todayIdx >= 0 ? todayIdx : 0;
+
+  function dayDiff(a, b) { return Math.round((toDate(b) - toDate(a)) / 86400000); }
+
+  /* ---------- status line ---------- */
+  function renderStatus() {
+    var el = $('status');
+    if (TODAY < FIRST) {
+      var n = dayDiff(TODAY, FIRST);
+      el.innerHTML = '<b>' + n + ' day' + (n === 1 ? '' : 's') + '</b> until you leave Calgary on ' + longDate(FIRST);
+    } else if (TODAY > LAST) {
+      el.innerHTML = '<b>Trip complete.</b> Pick any day to look back.';
+    } else {
+      el.innerHTML = '<b>Day ' + (todayIdx + 1) + ' of ' + DAYS.length + '</b> \u00b7 ' + longDate(TODAY);
+    }
+  }
+
+  /* ---------- itinerary ---------- */
+  function renderDays() {
+    var html = '';
+    DAYS.forEach(function (x, i) {
+      var dt = toDate(x.d);
+      var cls = 'day' + (x.d === TODAY ? ' is-today' : '');
+      html += '<button class="' + cls + '" data-i="' + i + '" aria-pressed="' + (i === sel) + '" style="--c:' + PHASE[x.ph].color + '">' +
+        (x.d === TODAY ? '<span class="tag">Today</span>' : '') +
+        '<span class="wd">' + WD[dt.getDay()] + '</span><span class="dn">' + dt.getDate() + '</span><span class="lc">' + esc(x.short.length > 9 ? x.short.slice(0, 8) : x.short) + '</span></button>';
+    });
+    $('days').innerHTML = html;
+  }
+
+  function stayById(id) { for (var i = 0; i < STAYS.length; i++) if (STAYS[i].id === id) return STAYS[i]; return null; }
+
+  function renderDetail() {
+    var x = DAYS[sel], ph = PHASE[x.ph];
+    var h = '<div class="card"><div class="daytop"><span class="pill" style="--c:' + ph.color + '">' + ph.label + '</span>';
+    if (x.d === TODAY) h += '<span class="pill now">Today</span>';
+    h += '<span class="date">Day ' + (sel + 1) + ' \u00b7 ' + longDate(x.d) + '</span></div>';
+    h += '<h2>' + esc(x.title) + '</h2><p class="sub">' + esc(x.sub) + '</p><ul class="plain">';
+    x.items.forEach(function (it) {
+      var timed = /\d:\d\d/.test(it[0]);
+      h += '<li><span class="t' + (timed ? ' big' : '') + '">' + esc(it[0]) + '</span><span>' + esc(it[1]) + '</span></li>';
+    });
+    h += '</ul>';
+    if (x.note) h += '<div class="note">' + esc(x.note) + '</div>';
+    if (x.stay) {
+      var s = stayById(x.stay);
+      if (s) h += '<div class="stay-line">Tonight: <b>' + esc(s.id === 'komandoo' || s.id === 'aloft' ? s.name : s.name + ' area') + '</b></div>';
+    }
+    h += '</div>';
+    $('day-detail').innerHTML = h;
+    $('jump').hidden = !(todayIdx >= 0 && sel !== todayIdx);
+  }
+
+  function pick(i, scroll) {
+    sel = i;
+    var btns = $('days').children;
+    for (var k = 0; k < btns.length; k++) btns[k].setAttribute('aria-pressed', k === i ? 'true' : 'false');
+    renderDetail();
+    if (scroll && btns[i]) btns[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+
+  $('days').addEventListener('click', function (e) {
+    var b = e.target.closest('.day'); if (b) pick(+b.getAttribute('data-i'), true);
+  });
+  $('jump').addEventListener('click', function () { if (todayIdx >= 0) pick(todayIdx, true); });
+
+  /* ---------- flights ---------- */
+  function renderFlights() {
+    var nextDone = false, h = '';
+    FLIGHTS.forEach(function (f, i) {
+      var isNext = false;
+      if (!f.open && !nextDone && f.d >= TODAY) { isNext = true; nextDone = true; }
+      if (f.open) {
+        h += '<article class="card leg open"><div class="kicker">' + longDate(f.d) + '</div><div class="route">' + f.from + '<span class="arrow">\u2192</span>' + f.to + '</div><p class="sub">' + esc(f.fl) + '. ' + esc(f.note) + '</p></article>';
+        return;
+      }
+      h += '<article class="card leg' + (isNext ? ' next' : '') + '">' +
+        '<div class="row"><div class="kicker">' + longDate(f.d) + (f.d === TODAY ? ' \u00b7 today' : '') + '</div>' + (isNext ? '<span class="pill now">Next flight</span>' : '') + '</div>' +
+        '<div class="route">' + f.from + '<span class="arrow">\u2192</span>' + f.to + '</div>' +
+        '<div class="times"><div><div class="b">' + esc(f.dep) + '</div><div class="p">Depart ' + f.from + '</div></div>' +
+        '<div class="mid">' + esc(f.dur) + '</div>' +
+        '<div class="r"><div class="b">' + esc(f.arr) + '</div><div class="p">Arrive ' + f.to + '</div></div></div>' +
+        '<div class="meta"><span><b>' + esc(f.fl) + '</b></span><span>' + esc(f.cls) + '</span>' + (f.seats ? '<span>Seats <b>' + esc(f.seats) + '</b></span>' : '') + '</div>' +
+        '<p class="sub" style="font-size:13px">' + esc(f.note) + '</p></article>';
+    });
+    h += '<p class="sub" style="margin-top:14px;font-size:13px">All times are local to the airport. Calgary, Vancouver and Kolkata legs are one ticket in business class. The Drukair legs are economy.</p>';
+    $('p-flights').innerHTML = h;
+  }
+
+  /* ---------- hotels ---------- */
+  function renderStays() {
+    var h = '';
+    STAYS.forEach(function (s) {
+      var now = s.ci <= TODAY && TODAY < s.co;
+      h += '<article class="card stay' + (now ? ' now' : '') + '">' +
+        '<div class="row" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<span class="when">' + longDate(s.ci) + ' to ' + longDate(s.co) + '</span>' +
+        '<span>' + (now ? '<span class="pill now" style="margin-right:6px">Tonight</span>' : '') + '<span class="badge ' + s.status + '">' + esc(s.statusText) + '</span></span></div>' +
+        '<h3>' + esc(s.name) + '</h3><div class="sub">' + esc(s.place) + '</div><dl class="facts">';
+      s.facts.forEach(function (f) {
+        h += '<dt>' + esc(f[0]) + '</dt><dd>' + (f[2] ? '<span class="mono">' + esc(f[1]) + '</span><button class="copy" data-copy="' + esc(f[1]) + '">Copy</button>' : esc(f[1])) + '</dd>';
+      });
+      h += '</dl></article>';
+    });
+    $('p-stays').innerHTML = h;
+  }
+  $('p-stays').addEventListener('click', function (e) {
+    var b = e.target.closest('.copy'); if (!b) return;
+    var txt = b.getAttribute('data-copy');
+    function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }
+    try { navigator.clipboard.writeText(txt).then(done, function () { b.textContent = txt; }); } catch (err) { b.textContent = txt; }
+  });
+
+  /* ---------- to confirm ---------- */
+  var checked = {};
+  try { checked = JSON.parse(localStorage.getItem('trip-todo') || '{}') || {}; } catch (e) { checked = {}; }
+  function saveChecked() { try { localStorage.setItem('trip-todo', JSON.stringify(checked)); } catch (e) {} }
+  function renderTodo() {
+    var h = '<div class="card" style="margin-top:14px">';
+    TODO.forEach(function (t) {
+      h += '<div class="todo"><input type="checkbox" id="td-' + t[0] + '" data-k="' + t[0] + '"' + (checked[t[0]] ? ' checked' : '') + '>' +
+        '<label for="td-' + t[0] + '">' + esc(t[1]) + '<span class="why">' + esc(t[2]) + '</span></label></div>';
+    });
+    h += '</div><p class="sub" style="font-size:13px;margin-top:10px">Ticks are saved on this device only.</p>';
+    $('p-todo').innerHTML = h;
+    var left = TODO.filter(function (t) { return !checked[t[0]]; }).length;
+    $('todo-cnt').textContent = left ? left : '';
+  }
+  $('p-todo').addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    checked[k] = e.target.checked; saveChecked(); renderTodo();
+  });
+
+  /* ---------- tabs ---------- */
+  var TABS = ['plan', 'flights', 'stays', 'todo'];
+  function showTab(name) {
+    if (TABS.indexOf(name) < 0) name = 'plan';
+    TABS.forEach(function (t) { $('p-' + t).hidden = t !== name; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      var n = b.getAttribute('data-tab');
+      if (location.hash !== '#' + n) location.hash = n; else showTab(n);
+    });
+  });
+  window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
+
+  renderStatus(); renderDays(); renderDetail(); renderFlights(); renderStays(); renderTodo();
+  showTab(location.hash.slice(1));
+  setTimeout(function () { var b = $('days').children[sel]; if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 50);
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body></html>
