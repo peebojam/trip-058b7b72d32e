@@ -327,7 +327,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
     { d: '2027-04-01', ph: 'travel', short: 'YYZ', title: 'Delhi to London to Toronto', sub: 'A long day. You land in Toronto at 4:05 PM.',
       items: [['1:35 AM', 'Depart Delhi (DEL), Terminal 3. British Airways 142. Business.'], ['6:50 AM', 'Arrive London Heathrow (LHR), Terminal 5. 6h 25m layover.'], ['1:15 PM', 'Depart London. British Airways 93 to Toronto. Business.'], ['4:05 PM', 'Arrive Toronto (YYZ), Terminal 3.']],
       note: 'Your hotel is in Oakville, about 35 km from the airport.', stay: 'toronto' },
-    { d: '2027-04-02', ph: 'travel', short: 'Toronto', title: 'Toronto', sub: 'A short stay. Nothing scheduled.', items: openDay(), stay: 'toronto' },
+    { d: '2027-04-02', ph: 'travel', short: 'Toronto', title: 'Toronto', sub: 'Your one free day. Nothing is booked.', items: [['Option 1', 'Downtown Toronto. GO Transit from Oakville to Union Station takes 25 to 40 minutes. Royal Ontario Museum, St. Lawrence Market or the CN Tower are the usual picks.'], ['Option 2', 'Stay in Oakville. Walk the harbour pier and lighthouse, or the Bronte Harbour boardwalk.'], ['Rest', 'A quiet day is fine after the long flight from Delhi.']], note: 'Early April in Toronto is cool, roughly 0 to 13 C, so bring layers for wind. Check how far your hotel is from the Oakville GO station.', stay: 'toronto' },
     { d: '2027-04-03', ph: 'travel', short: 'YYC', title: 'Toronto to Calgary', sub: 'The last flight home.',
       items: [['7:55 PM', 'Depart Toronto (YYZ), Terminal 3. Porter 365. Premium Economy.'], ['10:25 PM', 'Arrive Calgary (YYC).']],
       note: 'Porter booking on your private list. Hotel check-out is 11:00 AM and your flight is at 7:55 PM, so ask the hotel to hold your bags.', stay: 'toronto' }
@@ -336,7 +336,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
   function openDay() {
     return [
       ['Reef', 'Snorkel the house reef. Turtles and reef sharks are regular sightings.'],
-      ['Meals', 'Full board. Falhu Restaurant is the buffet, Aqua is a la carte over the lagoon.'],
+      ['Meals', 'All Inclusive Plus. Falhu Restaurant is the buffet, Aqua is a la carte over the lagoon.'],
       ['Spa', 'Spa treatments cost extra.']
     ];
   }
@@ -393,6 +393,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
   ];
 
   var TODO = [
+    ['evisa', 'Apply for your India e-Visa', 'You enter India three times: Mar 15, Mar 24 and Mar 31. The 30-day e-Tourist visa allows only 2 entries, so you probably need the 1-year visa (multiple entry, about US$40). Apply at indianvisaonline.gov.in and confirm the entry count before paying. Then register the e-Arrival card, which opens 72 hours before each arrival.'],
     ['airindia', 'Check two Air India schedule changes', 'Air India emailed changes for AI 6311 on Mar 14 (booking on your private list, Dec 11) and AI 2240 on Mar 31 (booking on your private list, Sep 9). The emails list two times for each leg, so open Manage Booking with the reference and confirm which is current.'],
     ['komandoopay', 'Pay Komandoo by Feb 8, 2027', 'Full payment is due 45 days before arrival. Quoted total is USD 8,100 including the seaplane. Cancellation is 50% inside 7 days and 100% inside 3 days.'],
     ['seaplane', 'Send Komandoo your flight details and ask for the Mar 31 seaplane time', 'Your confirmation lists the arrival flight as TBA. Give them AI 2239 landing 11:50 AM on Mar 25 and AI 2240 leaving 12:45 PM on Mar 31. Seaplanes fly about 6 AM to 6 PM.'],
