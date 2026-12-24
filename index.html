@@ -182,15 +182,41 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .todo .why { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .todo input:checked + label { color: var(--muted); text-decoration: line-through; }
 
+/* route map */
+.rt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.rt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rt-legend i { display: inline-block; width: 20px; height: 7px; border-radius: 4px; background: var(--c); }
+.rt { margin-top: 14px; }
+.rt-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
+.rt-rail { position: relative; }
+.rt-rail::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); background: var(--c); }
+.rt-stop .rt-rail::before { background: linear-gradient(to bottom, var(--in) 0, var(--in) 20px, var(--out) 20px, var(--out) 100%); }
+.rt-dot { position: absolute; left: 50%; top: 20px; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg); border: 5px solid var(--c); }
+.rt-stop.pass .rt-dot { width: 14px; height: 14px; border-width: 4px; }
+.rt-stop.home .rt-dot { width: 26px; height: 26px; border-width: 6px; }
+.rt-stop.now .rt-dot { box-shadow: 0 0 0 3px var(--today); }
+.rt-body { display: block; min-width: 0; padding: 10px 0 14px 6px; }
+button.rt-body { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; }
+.rt-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-family: var(--font-head); font-size: 17px; font-weight: 600; line-height: 1.25; }
+.rt-stop.pass .rt-name { font-size: 15px; font-weight: 500; }
+.rt-code { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .06em; }
+.rt-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.rt-det { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
+.rt-leg .rt-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 8px 0 8px 6px; min-height: 58px; }
+.rt-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px 3px 9px; font-size: 13px; }
+.rt-chip svg { flex: none; color: var(--c); }
+.rt-chip b { font-weight: 600; }
+.rt-chip .dur { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
 }
-nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
 .tab {
   background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500;
-  padding: 8px 4px; border-radius: 8px; cursor: pointer; min-height: 44px;
+  padding: 8px 2px; border-radius: 8px; cursor: pointer; min-height: 44px; line-height: 1.2;
 }
 .tab[aria-selected="true"] { color: var(--ink); background: var(--soft); font-weight: 600; }
 .tab .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--today-ink); margin-left: 3px; }
@@ -210,6 +236,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
     <div id="day-detail"></div>
   </section>
 
+  <section class="panel" id="p-route" aria-label="Route" hidden></section>
   <section class="panel" id="p-flights" aria-label="Flights" hidden></section>
   <section class="panel" id="p-stays" aria-label="Hotels" hidden></section>
   <section class="panel" id="p-todo" aria-label="To confirm" hidden></section>
@@ -217,6 +244,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
 
 <nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
   <button class="tab" role="tab" data-tab="plan" aria-selected="true">Itinerary</button>
+  <button class="tab" role="tab" data-tab="route" aria-selected="false">Route</button>
   <button class="tab" role="tab" data-tab="flights" aria-selected="false">Flights</button>
   <button class="tab" role="tab" data-tab="stays" aria-selected="false">Hotels</button>
   <button class="tab" role="tab" data-tab="todo" aria-selected="false">To confirm<span class="cnt" id="todo-cnt"></span></button>
@@ -554,8 +582,84 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
     checked[k] = e.target.checked; saveChecked(); renderTodo();
   });
 
+
+  /* ---------- route map ---------- */
+  var ICON = {
+    fly: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+    drive: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 6a1.5 1.5 0 0 0-1.4-1h-11A1.5 1.5 0 0 0 5.1 6L3 12v8h2v-2h14v2h2v-8zM6.9 7h10.2l1.3 4H5.6zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>'
+  };
+  var ROUTE = [
+    { t: 's', k: 'home', ph: 'travel', name: 'Calgary', code: 'YYC', from: '2027-03-14', to: '2027-03-14', det: ['Depart 9:55 AM. Business class all the way to Delhi.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'Air India 6311', dur: '1h 45m', det: 'Mar 14. Confirm the time in the Air India app.' },
+    { t: 's', k: 'pass', ph: 'travel', name: 'Vancouver', code: 'YVR', from: '2027-03-14', to: '2027-03-14', det: ['1h 30m layover, Terminal M.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'Air India 186', dur: '15h 50m', det: 'Departs 12:10 PM. You cross the date line and land on the 15th.' },
+    { t: 's', k: 'pass', ph: 'travel', name: 'Kolkata', code: 'CCU', from: '2027-03-15', to: '2027-03-15', det: ['Same flight number continues. On the ground 4:30 to 5:45 PM.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'Air India 186', dur: '2h 20m', det: 'Lands in Delhi at 8:05 PM.' },
+    { t: 's', k: 'stay', ph: 'delhi', name: 'Delhi', code: 'DEL', from: '2027-03-15', to: '2027-03-16', pill: 'Airport night', det: ['Wait in the terminal. The Paro flight leaves at 4:45 AM.'] },
+    { t: 'l', m: 'fly', ph: 'bhutan', name: 'Drukair KB203', dur: '2h', det: 'Mar 16, 4:45 to 7:15 AM. Economy.' },
+    { t: 's', k: 'pass', ph: 'bhutan', name: 'Paro', code: 'PBH', from: '2027-03-16', to: '2027-03-16', det: ['Land at 7:15 AM. A coffee or lunch in town, then drive on.'] },
+    { t: 'l', m: 'drive', ph: 'bhutan', name: 'Drive', dur: '1h', det: 'Mar 16, Paro to Thimphu.' },
+    { t: 's', k: 'stay', ph: 'bhutan', name: 'Thimphu', from: '2027-03-16', to: '2027-03-18', pill: '2 nights', det: ['Buddha Point, Takin Preserve, Choki art school and the craft bazaar.', 'Hotel: Terma Linca upgrade, still to confirm.'] },
+    { t: 'l', m: 'drive', ph: 'bhutan', name: 'Drive', dur: '4h', det: 'Mar 18. Over Dochula Pass at 3,150 m.' },
+    { t: 's', k: 'stay', ph: 'bhutan', name: 'Gangtey', from: '2027-03-18', to: '2027-03-19', pill: '1 night', det: ['Phobjikha valley, Gangtey nature trail and the crane centre.'] },
+    { t: 'l', m: 'drive', ph: 'bhutan', name: 'Drive', dur: '2h', det: 'Mar 19.' },
+    { t: 's', k: 'stay', ph: 'bhutan', name: 'Punakha', from: '2027-03-19', to: '2027-03-21', pill: '2 nights', det: ['Punakha Dzong, the 160 m suspension bridge and Khamsum Yulley stupa.', 'Hotel still to confirm with Swallowtail.'] },
+    { t: 'l', m: 'drive', ph: 'bhutan', name: 'Drive', dur: '3h', det: 'Mar 21, with a hike in the Lamperi park on the way.' },
+    { t: 's', k: 'stay', ph: 'bhutan', name: 'Paro', code: 'PBH', from: '2027-03-21', to: '2027-03-24', pill: '3 nights', det: ['Paro Festival on Mar 22.', 'Tiger\u2019s Nest hike on Mar 23.', 'Hotel: Dzi Pema.'] },
+    { t: 'l', m: 'fly', ph: 'delhi', name: 'Drukair KB202', dur: '2h 20m', det: 'Mar 24, 11:55 AM to 1:45 PM. Economy.' },
+    { t: 's', k: 'stay', ph: 'delhi', name: 'Delhi', code: 'DEL', from: '2027-03-24', to: '2027-03-25', pill: '1 night', det: ['Aloft New Delhi Aerocity, check-in from 3:00 PM.'] },
+    { t: 'l', m: 'fly', ph: 'maldives', name: 'Air India 2239', dur: '4h 20m', det: 'Mar 25, 8:00 to 11:50 AM from Terminal 3.' },
+    { t: 's', k: 'pass', ph: 'maldives', name: 'Mal\u00e9', code: 'MLE', from: '2027-03-25', to: '2027-03-25', det: ['Terminal 1. A Komandoo rep meets you for the seaplane.'] },
+    { t: 'l', m: 'fly', ph: 'maldives', name: 'Seaplane', dur: '40m', det: 'Daylight only. The check-in counter closes at 4:00 PM.' },
+    { t: 's', k: 'stay', ph: 'maldives', name: 'Komandoo', from: '2027-03-25', to: '2027-03-31', pill: '6 nights', det: ['Ocean Jacuzzi Water Villa, then the Beach Villa from Mar 28.', 'All Inclusive Plus. Optional Discover Scuba on Mar 27.'] },
+    { t: 'l', m: 'fly', ph: 'delhi', name: 'Seaplane, then Air India 2240', dur: '4h 5m', det: 'Mar 31. Leaves Mal\u00e9 12:45 PM, lands 5:20 PM. Seaplane time still to confirm.' },
+    { t: 's', k: 'stay', ph: 'delhi', name: 'Delhi', code: 'DEL', from: '2027-03-31', to: '2027-04-01', pill: 'Airport night', det: ['Wait in the terminal. The London flight leaves at 1:35 AM.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'British Airways 142', dur: '9h 45m', det: 'Apr 1, 1:35 to 6:50 AM. Business.' },
+    { t: 's', k: 'pass', ph: 'travel', name: 'London', code: 'LHR', from: '2027-04-01', to: '2027-04-01', det: ['6h 25m layover, Terminal 5.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'British Airways 93', dur: '7h 50m', det: 'Apr 1, 1:15 to 4:05 PM. Business.' },
+    { t: 's', k: 'stay', ph: 'travel', name: 'Toronto', code: 'YYZ', from: '2027-04-01', to: '2027-04-03', pill: '2 nights', det: ['Hilton Garden Inn in Oakville.', 'Apr 2 is a free day.'] },
+    { t: 'l', m: 'fly', ph: 'travel', name: 'Porter 365', dur: '4h 30m', det: 'Apr 3, 7:55 to 10:25 PM. Premium Economy.' },
+    { t: 's', k: 'home', ph: 'travel', name: 'Calgary', code: 'YYC', from: '2027-04-03', to: '2027-04-03', det: ['Land at 10:25 PM. Home.'] }
+  ];
+
+  function dayIndex(iso) { for (var i = 0; i < DAYS.length; i++) if (DAYS[i].d === iso) return i; return -1; }
+
+  function renderRoute() {
+    var h = '<div class="rt-legend">';
+    Object.keys(PHASE).forEach(function (k) { h += '<span style="--c:' + PHASE[k].color + '"><i></i>' + PHASE[k].label + '</span>'; });
+    h += '</div><p class="sub" style="font-size:13px;margin-top:8px">Tap a stop to open that day.</p><div class="rt">';
+    ROUTE.forEach(function (r, i) {
+      if (r.t === 'l') {
+        h += '<div class="rt-row rt-leg" style="--c:' + PHASE[r.ph].color + '"><div class="rt-rail"></div><div class="rt-body">' +
+          '<span class="rt-chip">' + ICON[r.m] + '<b>' + esc(r.name) + '</b><span class="dur">' + esc(r.dur) + '</span></span>' +
+          '<span class="rt-det">' + esc(r.det) + '</span></div></div>';
+        return;
+      }
+      var prev = ROUTE[i - 1], next = ROUTE[i + 1];
+      var inC = prev ? PHASE[prev.ph].color : 'transparent', outC = next ? PHASE[next.ph].color : 'transparent';
+      var now = r.from <= TODAY && TODAY <= r.to;
+      var when = longDate(r.from) + (r.to !== r.from ? ' to ' + longDate(r.to) : '');
+      h += '<div class="rt-row rt-stop ' + r.k + (now ? ' now' : '') + '" style="--c:' + PHASE[r.ph].color + ';--in:' + inC + ';--out:' + outC + '">' +
+        '<div class="rt-rail"><span class="rt-dot"></span></div>' +
+        '<button class="rt-body" data-day="' + r.from + '">' +
+        '<span class="rt-name">' + esc(r.name) + (r.code ? '<span class="rt-code">' + r.code + '</span>' : '') + '</span>' +
+        '<span class="rt-when">' + when + (now ? '<span class="pill now">Today</span>' : '') + (r.pill ? '<span class="pill" style="--c:' + PHASE[r.ph].color + '">' + esc(r.pill) + '</span>' : '') + '</span>';
+      r.det.forEach(function (t) { h += '<span class="rt-det">' + esc(t) + '</span>'; });
+      h += '</button></div>';
+    });
+    h += '</div>';
+    $('p-route').innerHTML = h;
+  }
+  $('p-route').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-day]'); if (!b) return;
+    var i = dayIndex(b.getAttribute('data-day')); if (i < 0) return;
+    pick(i, false);
+    if (location.hash !== '#plan') location.hash = 'plan'; else showTab('plan');
+    setTimeout(function () { var d = $('days').children[i]; if (d) d.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60);
+  });
+
   /* ---------- tabs ---------- */
-  var TABS = ['plan', 'flights', 'stays', 'todo'];
+  var TABS = ['plan', 'route', 'flights', 'stays', 'todo'];
   function showTab(name) {
     if (TABS.indexOf(name) < 0) name = 'plan';
     TABS.forEach(function (t) { $('p-' + t).hidden = t !== name; });
@@ -572,7 +676,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
   });
   window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
 
-  renderStatus(); renderDays(); renderDetail(); renderFlights(); renderStays(); renderTodo();
+  renderStatus(); renderDays(); renderDetail(); renderFlights(); renderStays(); renderTodo(); renderRoute();
   showTab(location.hash.slice(1));
   setTimeout(function () { var b = $('days').children[sel]; if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 50);
 })();
