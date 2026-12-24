@@ -6,222 +6,7 @@
 <meta name="claude:search" content="A phone-friendly companion for a March 2027 trip from Calgary through Delhi to Bhutan and the Maldives. Tabs for a day-by-day itinerary that opens on today's date, flights with times and seats, hotel stays with check-in details, and a checklist of items still to confirm. Works like a travel wallet or trip itinerary app.">
 <meta name="claude:viewport-fit-sides" content="cover">
 
-<style>
-/* Layout: sticky header with trip status, one scrolling panel per tab, bottom tab bar sized for thumbs. */
-:root {
-  --bg: #F2F5F3;
-  --surface: #FFFFFF;
-  --ink: #13201E;
-  --muted: #55665F;
-  --line: #D3DDD9;
-  --soft: #E6EDEA;
-  --travel: #4C5A68;
-  --bhutan: #A2412C;
-  --delhi: #7A5A10;
-  --maldives: #0C7584;
-  --today: #C47A0A;
-  --today-ink: #6B3F00;
-  --warn-bg: #FBF0DC;
-  --font-head: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0E1514;
-    --surface: #162120;
-    --ink: #E8F0EE;
-    --muted: #9BAEA9;
-    --line: #2A3B39;
-    --soft: #1D2C2A;
-    --travel: #93A4B5;
-    --bhutan: #E58770;
-    --delhi: #D9B24E;
-    --maldives: #4FC0D0;
-    --today: #F0A93B;
-    --today-ink: #F6C77A;
-    --warn-bg: #2E2614;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0E1514;
-  --surface: #162120;
-  --ink: #E8F0EE;
-  --muted: #9BAEA9;
-  --line: #2A3B39;
-  --soft: #1D2C2A;
-  --travel: #93A4B5;
-  --bhutan: #E58770;
-  --delhi: #D9B24E;
-  --maldives: #4FC0D0;
-  --today: #F0A93B;
-  --today-ink: #F6C77A;
-  --warn-bg: #2E2614;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 88px;
-}
-body::before {
-  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-  z-index: 10; background: var(--bg);
-}
-.wrap { max-width: 640px; margin: 0 auto; }
-header.top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-  background: var(--bg); padding-block: 14px 10px;
-}
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-h1 { font-family: var(--font-head); font-size: 24px; line-height: 1.15; margin: 2px 0 0; text-wrap: balance; }
-.status { margin-top: 6px; font-size: 13px; color: var(--muted); }
-.status b { color: var(--ink); font-weight: 600; }
-h2 { font-family: var(--font-head); font-size: 20px; line-height: 1.2; margin: 0; text-wrap: balance; }
-h3 { font-family: var(--font-head); font-size: 16px; margin: 0; }
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.panel[hidden] { display: none; }
-
-/* day picker */
-.days {
-  display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
-  padding: 18px 2px 6px; margin: 0 -2px; scrollbar-width: thin;
-}
-.day {
-  flex: 0 0 auto; min-width: 58px; scroll-snap-align: center; text-align: center;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 10px; padding: 8px 6px 7px; font: inherit; cursor: pointer; position: relative;
-}
-.day .wd { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.day .dn { display: block; font-family: var(--font-head); font-size: 20px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.day .lc { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.day::after { content: ""; display: block; height: 3px; border-radius: 2px; margin-top: 5px; background: var(--c); }
-.day[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
-:root[data-theme="dark"] .day[aria-pressed="true"] { color: #08100F; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .day[aria-pressed="true"] { color: #08100F; } }
-.day[aria-pressed="true"] .wd, .day[aria-pressed="true"] .lc { color: inherit; opacity: .85; }
-.day[aria-pressed="true"]::after { background: currentColor; opacity: .5; }
-.day.is-today { border-color: var(--today); box-shadow: 0 0 0 2px var(--today); }
-.day .tag {
-  position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
-  background: var(--today); color: #1B1100; font-size: 9px; font-weight: 600; letter-spacing: .06em;
-  text-transform: uppercase; padding: 1px 6px; border-radius: 8px;
-}
-.day:focus-visible, .tab:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--today); outline-offset: 2px; }
-
-.jump {
-  margin-top: 8px; background: none; border: 1px solid var(--today); color: var(--today-ink);
-  border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer;
-}
-.jump[hidden] { display: none; }
-
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 14px; }
-.daytop { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 4px; }
-.pill {
-  display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
-  color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 1px 9px;
-}
-.pill.now { background: var(--today); border-color: var(--today); color: #1B1100; }
-.date { color: var(--muted); font-size: 13px; }
-.sub { color: var(--muted); margin: 2px 0 0; }
-ul.plain { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 0; }
-ul.plain li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
-ul.plain li:first-child { border-top: 0; padding-top: 0; }
-ul.plain .t { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
-ul.plain .t.big { color: var(--ink); font-weight: 500; }
-.note {
-  margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
-  border-left: 3px solid var(--today); font-size: 14px;
-}
-.stay-line { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
-.stay-line b { color: var(--ink); font-weight: 600; }
-
-/* flights */
-.leg { display: block; }
-.leg .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.route { font-family: var(--font-head); font-size: 20px; font-weight: 600; letter-spacing: .01em; }
-.route span.arrow { color: var(--muted); font-weight: 400; padding: 0 4px; }
-.times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 10px; }
-.times .b { font-family: var(--font-mono); font-size: 18px; font-variant-numeric: tabular-nums; }
-.times .p { font-size: 12px; color: var(--muted); }
-.times .r { text-align: right; }
-.times .mid { color: var(--muted); font-size: 12px; text-align: center; font-family: var(--font-mono); }
-.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
-.meta b { color: var(--ink); font-weight: 600; }
-.leg.next { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
-.layover { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; font-family: var(--font-mono); }
-.open { border-style: dashed; }
-
-/* stays */
-.stay.now { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
-.stay .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.stay h3 { margin-top: 4px; font-size: 18px; }
-dl.facts { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 10px; margin: 12px 0 0; font-size: 14px; }
-dl.facts dt { color: var(--muted); }
-dl.facts dd { margin: 0; overflow-wrap: anywhere; }
-.badge { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; }
-.badge.ok { color: var(--maldives); }
-.badge.pending { color: var(--today-ink); }
-.copy {
-  margin-left: 8px; background: none; border: 1px solid var(--line); color: var(--ink);
-  border-radius: 6px; padding: 1px 8px; font: inherit; font-size: 12px; cursor: pointer;
-}
-
-/* to confirm */
-.todo { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
-.todo:first-child { border-top: 0; }
-.todo input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--maldives); }
-.todo label { cursor: pointer; }
-.todo .why { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-.todo input:checked + label { color: var(--muted); text-decoration: line-through; }
-
-/* route map */
-.rt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; color: var(--muted); }
-.rt-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.rt-legend i { display: inline-block; width: 20px; height: 7px; border-radius: 4px; background: var(--c); }
-.rt { margin-top: 14px; }
-.rt-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
-.rt-rail { position: relative; }
-.rt-rail::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); background: var(--c); }
-.rt-stop .rt-rail::before { background: linear-gradient(to bottom, var(--in) 0, var(--in) 20px, var(--out) 20px, var(--out) 100%); }
-.rt-dot { position: absolute; left: 50%; top: 20px; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg); border: 5px solid var(--c); }
-.rt-stop.pass .rt-dot { width: 14px; height: 14px; border-width: 4px; }
-.rt-stop.home .rt-dot { width: 26px; height: 26px; border-width: 6px; }
-.rt-stop.now .rt-dot { box-shadow: 0 0 0 3px var(--today); }
-.rt-body { display: block; min-width: 0; padding: 10px 0 14px 6px; }
-button.rt-body { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; }
-.rt-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-family: var(--font-head); font-size: 17px; font-weight: 600; line-height: 1.25; }
-.rt-stop.pass .rt-name { font-size: 15px; font-weight: 500; }
-.rt-code { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .06em; }
-.rt-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.rt-det { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); }
-.rt-leg .rt-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 8px 0 8px 6px; min-height: 58px; }
-.rt-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px 3px 9px; font-size: 13px; }
-.rt-chip svg { flex: none; color: var(--c); }
-.rt-chip b { font-weight: 600; }
-.rt-chip .dur { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-
-nav.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
-}
-nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
-.tab {
-  background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 500;
-  padding: 8px 2px; border-radius: 8px; cursor: pointer; min-height: 44px; line-height: 1.2;
-}
-.tab[aria-selected="true"] { color: var(--ink); background: var(--soft); font-weight: 600; }
-.tab .cnt { font-family: var(--font-mono); font-size: 11px; color: var(--today-ink); margin-left: 3px; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
-</style>
+<link rel="stylesheet" href="style.css">
 
 <div class="wrap">
   <header class="top">
@@ -230,26 +15,27 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
     <div class="status" id="status"></div>
   </header>
 
-  <section class="panel" id="p-plan" aria-label="Itinerary">
+  <section class="panel" id="p-plan" aria-label="Itinerary" hidden>
     <div class="days" id="days" role="group" aria-label="Pick a day"></div>
     <button class="jump" id="jump" hidden>Back to today</button>
     <div id="day-detail"></div>
   </section>
 
-  <section class="panel" id="p-route" aria-label="Route" hidden></section>
+  <section class="panel" id="p-route" aria-label="Route"></section>
   <section class="panel" id="p-flights" aria-label="Flights" hidden></section>
   <section class="panel" id="p-stays" aria-label="Hotels" hidden></section>
   <section class="panel" id="p-todo" aria-label="To confirm" hidden></section>
 </div>
 
 <nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
-  <button class="tab" role="tab" data-tab="plan" aria-selected="true">Itinerary</button>
-  <button class="tab" role="tab" data-tab="route" aria-selected="false">Route</button>
+  <button class="tab" role="tab" data-tab="route" aria-selected="true">Route</button>
+  <button class="tab" role="tab" data-tab="plan" aria-selected="false">Itinerary</button>
   <button class="tab" role="tab" data-tab="flights" aria-selected="false">Flights</button>
   <button class="tab" role="tab" data-tab="stays" aria-selected="false">Hotels</button>
   <button class="tab" role="tab" data-tab="todo" aria-selected="false">To confirm<span class="cnt" id="todo-cnt"></span></button>
 </div></nav>
 
+<script src="map.js"></script>
 <script>
 (function () {
   var PHASE = {
@@ -624,7 +410,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
 
   function dayIndex(iso) { for (var i = 0; i < DAYS.length; i++) if (DAYS[i].d === iso) return i; return -1; }
 
-  function renderRoute() {
+  function routeList() {
     var h = '<div class="rt-legend">';
     Object.keys(PHASE).forEach(function (k) { h += '<span style="--c:' + PHASE[k].color + '"><i></i>' + PHASE[k].label + '</span>'; });
     h += '</div><p class="sub" style="font-size:13px;margin-top:8px">Tap a stop to open that day.</p><div class="rt">';
@@ -648,7 +434,7 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
       h += '</button></div>';
     });
     h += '</div>';
-    $('p-route').innerHTML = h;
+    return h;
   }
   $('p-route').addEventListener('click', function (e) {
     var b = e.target.closest('[data-day]'); if (!b) return;
@@ -658,15 +444,205 @@ nav.tabs .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-co
     setTimeout(function () { var d = $('days').children[i]; if (d) d.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 60);
   });
 
+  /* ---------- geographic route map ---------- */
+  var MAPS = window.MAPS;
+  var PLANE_D = 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+  var MAP_CFG = {
+    ov: {
+      title: 'Delhi, Bhutan and the Maldives',
+      alt: 'Map of South Asia with the flights between Kolkata, Delhi, Bhutan and the Maldives',
+      legs: [
+        { a: [362, 26], b: 'kolkata', bend: -10, lab: 'From home', off: 28, fly: 1, edge: 1 },
+        { a: 'kolkata', b: 'delhi', bend: -42, lab: 'Mar 15 \u00b7 2h 20m', fly: 1 },
+        { a: 'delhi', b: 'bhutan', bend: -26, lab: 'Drukair \u00b7 Mar 16 \u00b7 2h', fly: 1 },
+        { a: 'bhutan', b: 'delhi', bend: -22, lab: 'Drukair \u00b7 Mar 24 \u00b7 2h 20m', fly: 1 },
+        { a: 'delhi', b: 'male', bend: 24, lab: 'Mar 25 \u00b7 4h 20m', fly: 1 },
+        { a: 'male', b: 'komandoo', bend: 0, fly: 1 },
+        { a: 'komandoo', b: 'delhi', bend: 24, lab: 'Mar 31 \u00b7 4h 5m', fly: 1 },
+        { a: 'delhi', b: [-4, 40], bend: 6, lab: 'To London \u00b7 Apr 1', fly: 1, edge: 1 }
+      ],
+      st: {
+        kolkata: { n: 'Kolkata', s: 'Mar 15', dx: 9, dy: -2, an: 'start', route: ['Kolkata'] },
+        delhi: { n: 'Delhi', s: 'three visits', dx: -12, dy: 16, an: 'end', route: ['Delhi'] },
+        bhutan: { n: 'Bhutan', s: 'Mar 16 to 24', dx: 0, dy: 19, an: 'middle', go: 'bh' },
+        male: { n: 'Mal\u00e9', s: 'Mar 25, 31', dx: 9, dy: 12, an: 'start', one: 1, route: ['Mal\u00e9'] },
+        komandoo: { n: 'Komandoo', s: 'Mar 25 to 31', dx: 9, dy: 0, an: 'start', one: 1, route: ['Komandoo'] }
+      },
+      labs: [['INDIA', 79.2, 20, 15, 0], ['CHINA', 86, 32.4, 11, 0], ['PAKISTAN', 69.2, 28.4, 8, -60], ['SRI LANKA', 80.8, 6.1, 6.5, 0],
+        ['Arabian Sea', 69.2, 14.5, 10, 0, 1], ['Bay of Bengal', 87.6, 14.5, 10, 0, 1], ['Indian Ocean', 83, 4, 10, 0, 1]]
+    },
+    bh: {
+      title: 'Bhutan close-up',
+      alt: 'Close-up map of western Bhutan with the road from Paro to Thimphu, Gangtey, Punakha and back to Paro',
+      legs: [
+        { a: 'paro', b: 'thimphu', bend: 0 },
+        { a: 'thimphu', b: 'gangtey', bend: 10 },
+        { a: 'gangtey', b: 'punakha', bend: -6 },
+        { a: 'punakha', b: 'paro', bend: 26 }
+      ],
+      st: {
+        paro: { n: 'Paro', s: 'Mar 21 to 24', dx: -2, dy: 18, an: 'end', route: ['Paro'] },
+        thimphu: { n: 'Thimphu', s: 'Mar 16 to 18', dx: -6, dy: 18, an: 'middle', route: ['Thimphu'] },
+        punakha: { n: 'Punakha', s: 'Mar 19 to 21', dx: 0, dy: -12, up: 1, an: 'middle', route: ['Punakha'] },
+        gangtey: { n: 'Gangtey', s: 'Mar 18 to 19', dx: 14, dy: 18, an: 'middle', route: ['Gangtey'] }
+      },
+      peaks: { dochula: { t: ['Dochula Pass', '3,150 m'], dx: 9, dy: 16, an: 'start' }, tigers: { t: ['Tiger\u2019s Nest'], dx: -8, dy: -9, an: 'end' } },
+      labs: [['BHUTAN', 90.28, 27.12, 15, 0], ['TIBET (CHINA)', 89.8, 28.09, 8, 0], ['INDIA', 89.2, 26.96, 9, 0]]
+    }
+  };
+
+  var LABPROJ = {
+    ov: { lon0: 66, lat1: 33.2, k: 13, cos: Math.cos((2.4 + 33.2) / 2 * Math.PI / 180) },
+    bh: { lon0: 88.95, lat1: 28.15, k: 250, cos: Math.cos((26.9 + 28.15) / 2 * Math.PI / 180) }
+  };
+  function lp(key, lon, lat) { var q = LABPROJ[key]; return [(lon - q.lon0) * q.cos * q.k, (q.lat1 - lat) * q.k]; }
+
+  function arc(a, b, bend) {
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var cx = mx + (-dy / L) * bend, cy = my + (dx / L) * bend;
+    return 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1);
+  }
+
+  function mapSvg(key) {
+    var M = MAPS[key], C = MAP_CFG[key], W = M.W, H = M.H, pts = M.pts, h = '';
+    function pt(v) { return typeof v === 'string' ? pts[v] : v; }
+    h += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(C.alt) + '"><defs>';
+    h += '<marker id="ar-' + key + '" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B3241A"/></marker>';
+    C.legs.forEach(function (L, i) {
+      var a = pt(L.a), b = pt(L.b), d = arc(a, b, L.bend);
+      var dx = b[0] - a[0], dy = b[1] - a[1], rev = Math.abs(dx) < Math.abs(dy) * 0.35 ? dy < 0 : dx < 0;
+      var ld = rev ? arc(b, a, -L.bend) : d;
+      L.d = d;
+      h += '<mask id="mk-' + key + i + '" maskUnits="userSpaceOnUse" x="-30" y="-30" width="' + (W + 60) + '" height="' + (H + 60) + '"><path class="rm-mp" d="' + d + '" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="butt"/></mask>';
+      if (L.lab) h += '<path id="lp-' + key + i + '" d="' + ld + '" fill="none"/>';
+    });
+    h += '</defs>';
+    h += '<g class="rm-shore">' + M.paths.map(function (p) { return '<path d="' + p.d + '"/>'; }).join('') + '</g>';
+    h += '<g class="rm-land">' + M.paths.map(function (p) { return '<path class="' + (p.n === 'Bhutan' ? 'bt' : '') + '" d="' + p.d + '"/>'; }).join('') + '</g>';
+    if (M.mts) {
+      h += '<g class="rm-mts">' + M.mts.map(function (m) { return '<path d="M' + (m[0] - 6) + ' ' + (m[1] + 4) + 'L' + (m[0] - 1) + ' ' + (m[1] - 5) + 'L' + (m[0] + 2) + ' ' + (m[1] - 1) + 'L' + (m[0] + 4) + ' ' + (m[1] - 4) + 'L' + (m[0] + 8) + ' ' + (m[1] + 4) + 'Z"/>'; }).join('') + '</g>';
+    }
+    if (M.atolls) h += '<g class="rm-atolls">' + M.atolls.map(function (a) { return '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="1.2"/>'; }).join('') + '</g>';
+    h += '<g class="rm-labs">';
+    C.labs.forEach(function (l) {
+      var p = lp(key, l[1], l[2]);
+      h += '<text class="' + (l[5] ? 'sea' : 'land') + '" x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" font-size="' + l[3] + '" text-anchor="middle" transform="rotate(' + l[4] + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')">' + esc(l[0]) + '</text>';
+    });
+    h += '</g>';
+    C.legs.forEach(function (L, i) {
+      h += '<path class="rm-leg' + (L.fly ? '' : ' drive') + '" d="' + L.d + '" mask="url(#mk-' + key + i + ')"' + (L.edge ? ' marker-end="url(#ar-' + key + ')"' : '') + '/>';
+    });
+    C.legs.forEach(function (L, i) { if (L.lab) h += '<text class="rm-leglab"><textPath href="#lp-' + key + i + '" startOffset="' + (L.off || 50) + '%" text-anchor="middle">' + esc(L.lab) + '</textPath></text>'; });
+    if (C.peaks) Object.keys(C.peaks).forEach(function (id) {
+      var p = pts[id], q = C.peaks[id];
+      h += '<path class="rm-peak" d="M' + (p[0] - 5) + ' ' + (p[1] + 4) + 'L' + p[0] + ' ' + (p[1] - 6) + 'L' + (p[0] + 5) + ' ' + (p[1] + 4) + 'Z"/>';
+      h += '<text class="rm-pk" text-anchor="' + q.an + '">' + q.t.map(function (ln, i) { return '<tspan x="' + (p[0] + q.dx) + '" y="' + (p[1] + q.dy + i * 9.5) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text>';
+    });
+    Object.keys(C.st).forEach(function (id) {
+      var s = C.st[id], p = pts[id], on = false;
+      (s.route || []).forEach(function (nm) { ROUTE.forEach(function (r) { if (r.t === 's' && r.name === nm && r.from <= TODAY && TODAY <= r.to) on = true; }); });
+      h += '<g class="rm-st" data-st="' + id + '" data-map="' + key + '" tabindex="0" role="button" aria-label="' + esc(s.n) + '">';
+      h += '<circle class="hit" cx="' + p[0] + '" cy="' + p[1] + '" r="16"/>' + (on ? '<circle class="now" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>' : '') + '<circle class="dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4.2"/>';
+      h += '<text x="' + (p[0] + s.dx) + '" y="' + (p[1] + s.dy - (s.up ? 10 : 0)) + '" text-anchor="' + s.an + '"><tspan class="nm">' + esc(s.n) + '</tspan>' +
+        (s.s ? (s.one ? '<tspan class="sb" dx="5">' + esc(s.s) + '</tspan>' : '<tspan class="sb" x="' + (p[0] + s.dx) + '" dy="10">' + esc(s.s) + '</tspan>') : '') + '</text></g>';
+    });
+    h += '<g class="rm-plane" style="display:none"><path transform="translate(-10 -10) scale(.84)" d="' + PLANE_D + '"/></g>';
+    h += '</svg>';
+    return h;
+  }
+
+  function cardFor(id, key) {
+    var s = MAP_CFG[key].st[id], h = '<div class="rm-card"><h3>' + esc(s.n) + '</h3>';
+    ROUTE.forEach(function (r) {
+      if (r.t !== 's' || (s.route || []).indexOf(r.name) < 0) return;
+      var when = longDate(r.from) + (r.to !== r.from ? ' to ' + longDate(r.to) : '');
+      h += '<div class="rm-visit"><div class="rt-when">' + when + (r.pill ? '<span class="pill" style="--c:' + PHASE[r.ph].color + '">' + esc(r.pill) + '</span>' : '') + '</div>';
+      r.det.forEach(function (t) { h += '<span class="rt-det">' + esc(t) + '</span>'; });
+      h += '<button class="rm-open" data-day="' + r.from + '">Open this day</button></div>';
+    });
+    return h + '</div>';
+  }
+
+  var mapRaf = {};
+  function playMap(key) {
+    var host = $('map-' + key); if (!host) return;
+    var legs = host.querySelectorAll('.rm-leg'), mps = host.querySelectorAll('.rm-mp'), plane = host.querySelector('.rm-plane');
+    cancelAnimationFrame(mapRaf[key]);
+    var lens = [], starts = [], durs = [], t = 0, i;
+    for (i = 0; i < mps.length; i++) {
+      var len = mps[i].getTotalLength(); lens.push(len);
+      var du = Math.max(350, Math.min(1000, len * 3.2)); starts.push(t); durs.push(du); t += du + 80;
+      mps[i].style.strokeDasharray = len; mps[i].style.strokeDashoffset = len;
+    }
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) { for (i = 0; i < mps.length; i++) mps[i].style.strokeDashoffset = 0; plane.style.display = 'none'; return; }
+    var t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var el = now - t0, active = -1;
+      for (var j = 0; j < mps.length; j++) {
+        var p = Math.max(0, Math.min(1, (el - starts[j]) / durs[j]));
+        p = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        mps[j].style.strokeDashoffset = lens[j] * (1 - p);
+        if (p > 0 && p < 1) active = j;
+      }
+      if (active >= 0) {
+        var pp = Math.max(0, Math.min(1, (el - starts[active]) / durs[active])); pp = pp < .5 ? 2 * pp * pp : 1 - Math.pow(-2 * pp + 2, 2) / 2;
+        var d = lens[active] * pp, a = mps[active].getPointAtLength(d), b = mps[active].getPointAtLength(Math.min(lens[active], d + 2));
+        var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90;
+        plane.style.display = ''; plane.setAttribute('transform', 'translate(' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+      } else plane.style.display = 'none';
+      if (el < t) mapRaf[key] = requestAnimationFrame(frame); else { plane.style.display = 'none'; for (var q = 0; q < mps.length; q++) mps[q].style.strokeDashoffset = 0; }
+    }
+    mapRaf[key] = requestAnimationFrame(frame);
+  }
+
+  function renderRoute() {
+    var h = '<div class="rm-head"><div class="kicker">Route map</div><h2>Delhi, Bhutan and the Maldives</h2><p class="sub" style="font-size:13px">Flights are dotted red lines. Tap a place for details. The trip to and from Calgary is not shown.</p></div>';
+    h += '<div class="rmap" id="map-ov">' + mapSvg('ov') + '<button class="rm-replay" data-play="ov">Replay</button></div><div id="card-ov"></div>';
+    h += '<div class="rm-head" style="margin-top:22px"><div class="kicker">Close-up</div><h2>Bhutan by road</h2><p class="sub" style="font-size:13px">Short dotted lines are drives. Places are approximate.</p></div>';
+    h += '<div class="rmap" id="map-bh">' + mapSvg('bh') + '<button class="rm-replay" data-play="bh">Replay</button></div><div id="card-bh"></div>' +
+      '<ul class="plain" style="margin-top:12px"><li><span class="t big">Mar 16</span><span>Paro to Thimphu, about 1 hour.</span></li><li><span class="t big">Mar 18</span><span>Thimphu to Gangtey, about 4 hours, over Dochula Pass.</span></li><li><span class="t big">Mar 19</span><span>Gangtey to Punakha, about 2 hours.</span></li><li><span class="t big">Mar 21</span><span>Punakha to Paro, about 3 hours.</span></li></ul>';
+    h += '<div class="rm-head" style="margin-top:26px"><div class="kicker">Stop by stop</div></div>' + routeList();
+    $('p-route').innerHTML = h;
+  }
+  $('p-route').addEventListener('click', function (e) {
+    var pl = e.target.closest('[data-play]'); if (pl) { playMap(pl.getAttribute('data-play')); return; }
+    var st = e.target.closest('.rm-st');
+    if (st) {
+      var key = st.getAttribute('data-map'), id = st.getAttribute('data-st'), s = MAP_CFG[key].st[id];
+      if (s.go) { var t = $('map-' + s.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      $('card-' + key).innerHTML = cardFor(id, key);
+      return;
+    }
+  });
+  $('p-route').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('rm-st')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+
+  var mapsStarted = false;
+  function startMaps() {
+    if (mapsStarted) return; mapsStarted = true;
+    setTimeout(function () {
+      playMap('ov');
+      var bh = $('map-bh');
+      if (bh && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); playMap('bh'); } }, { threshold: 0.35 });
+        io.observe(bh);
+      } else playMap('bh');
+    }, 200);
+  }
+
   /* ---------- tabs ---------- */
-  var TABS = ['plan', 'route', 'flights', 'stays', 'todo'];
+  var TABS = ['route', 'plan', 'flights', 'stays', 'todo'];
   function showTab(name) {
-    if (TABS.indexOf(name) < 0) name = 'plan';
+    if (TABS.indexOf(name) < 0) name = 'route';
     TABS.forEach(function (t) { $('p-' + t).hidden = t !== name; });
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
     });
     window.scrollTo(0, 0);
+    if (name === 'route') startMaps();
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
     b.addEventListener('click', function () {
